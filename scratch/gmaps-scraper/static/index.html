@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google Maps Business Scraper</title>
+  <meta name="description"
+    content="Scrape Google Maps business listings by location and filter businesses without a website." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+
+<body>
+
+  <!-- ── Animated background ──────────────────────────────────────── -->
+  <div class="bg-mesh">
+    <div class="mesh-orb orb1"></div>
+    <div class="mesh-orb orb2"></div>
+    <div class="mesh-orb orb3"></div>
+  </div>
+
+  <!-- ── Header ───────────────────────────────────────────────────── -->
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">🗺️</span>
+        <span class="logo-text">Maps<span class="accent">Scraper</span></span>
+      </div>
+      <p class="tagline">Discover businesses with no online presence — your next sales opportunity</p>
+      <div class="header-right">
+        <span class="visitor-count">👥 <span id="unique-visitors">0</span> visitors</span>
+        <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle dark mode" onclick="toggleTheme()">
+          <span class="sun-icon">☀️</span>
+          <span class="moon-icon">🌙</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Welcome Modal ──────────────────────────────────────────── -->
+  <div id="welcome-modal" class="modal hidden">
+    <div class="modal-overlay" onclick="closeModal()"></div>
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeModal()">×</button>
+      <div class="modal-icon">🗺️</div>
+      <h2>Welcome to MapsScraper!</h2>
+      <p>Your powerful tool for discovering businesses with no online presence. Here's what you can do:</p>
+      <ul class="feature-list">
+        <li><span class="feature-icon">🔍</span> <strong>Search</strong> - Enter any city/location to find local
+          businesses</li>
+        <li><span class="feature-icon">🏪</span> <strong>Filter</strong> - Choose specific business categories or show
+          all</li>
+        <li><span class="feature-icon">🚫</span> <strong>No Website Only</strong> - Focus on businesses without a
+          website (your best leads!)</li>
+        <li><span class="feature-icon">📊</span> <strong>Analyze</strong> - View ratings, reviews, phone numbers, and
+          addresses</li>
+        <li><span class="feature-icon">⬇️</span> <strong>Export</strong> - Download results as CSV for your sales
+          outreach</li>
+      </ul>
+      <p class="modal-note">💡 <strong>Tip:</strong> Businesses without websites are great cold calling prospects!</p>
+      <button class="modal-btn" onclick="closeModal()">Get Started</button>
+    </div>
+  </div>
+
+  <!-- ── Main container ───────────────────────────────────────────── -->
+  <main class="main-wrapper">
+    <div class="dashboard-layout">
+
+      <!-- ── Left panel: Form (30%) ──────────────────────── -->
+      <aside class="side-panel">
+        <!-- Search card -->
+        <section class="card search-card" id="search-card">
+          <h1>🔍 Scrape Listings</h1>
+          <p class="card-sub">Extract business data and find prospects without a website.</p>
+
+          <div class="form-stack">
+            <div class="field">
+              <label for="location">📍 City / Location <span class="req">*</span></label>
+              <input id="location" type="text" placeholder="e.g. Mumbai, India" autocomplete="off"
+                list="location-suggestions" />
+              <datalist id="location-suggestions">
+                <!-- Indian State Capitals -->
+                <option value="Amaravati, Andhra Pradesh" />
+                <option value="Itanagar, Arunachal Pradesh" />
+                <option value="Dispur, Assam" />
+                <option value="Patna, Bihar" />
+                <option value="Raipur, Chhattisgarh" />
+                <option value="Panaji, Goa" />
+                <option value="Gandhinagar, Gujarat" />
+                <option value="Chandigarh, Haryana" />
+                <option value="Shimla, Himachal Pradesh" />
+                <option value="Ranchi, Jharkhand" />
+                <option value="Bengaluru, Karnataka" />
+                <option value="Thiruvananthapuram, Kerala" />
+                <option value="Bhopal, Madhya Pradesh" />
+                <option value="Mumbai, Maharashtra" />
+                <option value="Imphal, Manipur" />
+                <option value="Shillong, Meghalaya" />
+                <option value="Aizawl, Mizoram" />
+                <option value="Kohima, Nagaland" />
+                <option value="Bhubaneswar, Odisha" />
+                <option value="Jaipur, Rajasthan" />
+                <option value="Gangtok, Sikkim" />
+                <option value="Chennai, Tamil Nadu" />
+                <option value="Hyderabad, Telangana" />
+                <option value="Agartala, Tripura" />
+                <option value="Lucknow, Uttar Pradesh" />
+                <option value="Dehradun, Uttarakhand" />
+                <option value="Kolkata, West Bengal" />
+                <!-- Indian Union Territories -->
+                <option value="New Delhi, Delhi" />
+                <option value="Srinagar, Jammu and Kashmir" />
+                <option value="Jammu, Jammu and Kashmir" />
+                <option value="Leh, Ladakh" />
+                <option value="Puducherry, Puducherry" />
+                <option value="Port Blair, Andaman and Nicobar" />
+                <option value="Daman, Dadra and Nagar Haveli" />
+                <option value="Kavaratti, Lakshadweep" />
+                <!-- Major Indian Cities -->
+                <option value="Ahmedabad, Gujarat" />
+                <option value="Surat, Gujarat" />
+                <option value="Vadodara, Gujarat" />
+                <option value="Rajkot, Gujarat" />
+                <option value="Kanpur, Uttar Pradesh" />
+                <option value="Nagpur, Maharashtra" />
+                <option value="Indore, Madhya Pradesh" />
+                <option value="Coimbatore, Tamil Nadu" />
+                <option value="Kochi, Kerala" />
+                <option value="Visakhapatnam, Andhra Pradesh" />
+                <option value="Vijayawada, Andhra Pradesh" />
+                <option value="Guwahati, Assam" />
+                <option value="Jaipur, Rajasthan" />
+                <option value=" Jodhpur, Rajasthan" />
+                <option value="Udaipur, Rajasthan" />
+                <option value="Pune, Maharashtra" />
+                <option value="Nashik, Maharashtra" />
+                <option value="Aurangabad, Maharashtra" />
+                <option value="Mysore, Karnataka" />
+                <option value="Mangalore, Karnataka" />
+                <option value="Madurai, Tamil Nadu" />
+                <option value="Tiruchirappalli, Tamil Nadu" />
+                <option value="Varanasi, Uttar Pradesh" />
+                <option value="Allahabad, Uttar Pradesh" />
+                <option value="Prayagraj, Uttar Pradesh" />
+                <option value="Agra, Uttar Pradesh" />
+                <option value="Meerut, Uttar Pradesh" />
+                <option value="Ludhiana, Punjab" />
+                <option value="Amritsar, Punjab" />
+                <option value="Jalandhar, Punjab" />
+                <option value="Bhubaneswar, Odisha" />
+                <option value="Cuttack, Odisha" />
+                <option value="Ranchi, Jharkhand" />
+                <option value="Dhanbad, Jharkhand" />
+                <!-- Other Countries -->
+                <option value="New York, USA" />
+                <option value="Los Angeles, USA" />
+                <option value="Chicago, USA" />
+                <option value="Houston, USA" />
+                <option value="London, UK" />
+                <option value="Manchester, UK" />
+                <option value="Birmingham, UK" />
+                <option value="Dubai, UAE" />
+                <option value="Abu Dhabi, UAE" />
+                <option value="Singapore" />
+                <option value="Sydney, Australia" />
+                <option value="Melbourne, Australia" />
+                <option value="Toronto, Canada" />
+                <option value="Vancouver, Canada" />
+              </datalist>
+            </div>
+            <div class="field">
+              <label for="keyword">🏪 Business Category</label>
+              <select id="keyword" autocomplete="off">
+                <option value="">All Categories</option>
+                <option value="restaurants">Restaurants</option>
+                <option value="clinics">Clinics</option>
+                <option value="hotels">Hotels</option>
+                <option value="shops">Shops</option>
+                <option value="salons">Salons</option>
+                <option value="gyms">Gyms</option>
+                <option value="pharmacies">Pharmacies</option>
+                <option value="banks">Banks</option>
+                <option value="supermarkets">Supermarkets</option>
+                <option value="electronics">Electronics</option>
+                <option value="clothing">Clothing</option>
+                <option value="furniture">Furniture</option>
+                <option value="automotive">Automotive</option>
+                <option value="beauty">Beauty & Spas</option>
+                <option value="health">Health & Medical</option>
+                <option value="education">Education</option>
+                <option value="pets">Pets</option>
+                <option value="travel">Travel & Transportation</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="max_results">📊 Max Results (5–100)</label>
+              <input id="max_results" type="number" min="5" max="100" value="20" />
+            </div>
+            <div class="field toggle-field">
+              <label class="toggle-label">
+                <span>🚫 No Website Only</span>
+                <div class="toggle-wrap">
+                  <input id="filter_toggle" type="checkbox" checked />
+                  <span class="slider"></span>
+                </div>
+              </label>
+              <span class="toggle-hint">When ON, only businesses without a website are shown.</span>
+            </div>
+          </div>
+
+          <button id="scrape-btn" onclick="startScrape()">
+            <span id="btn-text">🚀 Start Scraping</span>
+            <span id="btn-spinner" class="hidden">⏳ Scraping…</span>
+          </button>
+        </section>
+
+        <!-- Status / progress banner -->
+        <div id="status-banner" class="status-banner hidden">
+          <div class="status-inner">
+            <div class="pulse-ring"></div>
+            <span id="status-msg">Launching browser...</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ── Right panel: Results (70%) ──────────────────────────── -->
+      <section class="main-content">
+        <!-- Empty state placeholder -->
+        <div id="empty-state" class="empty-state">
+          <div class="empty-icon">🗺️</div>
+          <h3>Ready to Explore?</h3>
+          <p>Your scraped leads will appear here in a structured table. Fill out the form on the left to get started!
+          </p>
+        </div>
+
+        <!-- Loading state -->
+        <div id="loading-state" class="loading-state hidden">
+          <div class="skeleton-header"></div>
+          <div class="skeleton-rows">
+            <div class="skeleton-row"></div>
+            <div class="skeleton-row"></div>
+            <div class="skeleton-row"></div>
+            <div class="skeleton-row"></div>
+            <div class="skeleton-row"></div>
+          </div>
+          <p class="loading-hint">Fetching live data from Google Maps. This may take a minute...</p>
+        </div>
+
+        <!-- Results section -->
+        <section id="results-section" class="hidden">
+          <div class="results-toolbar">
+            <h2>📋 Scraped Results</h2>
+            <div class="toolbar-actions">
+              <input id="table-search" type="text" placeholder="🔎 Filter results..." oninput="filterTable()" />
+              <button class="btn-export" onclick="exportCSV()">⬇ Export CSV</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table id="results-table">
+              <thead>
+                <tr>
+                  <th onclick="sortTable(0)"># <span class="sort-icon">⇅</span></th>
+                  <th onclick="sortTable(1)">Business Name <span class="sort-icon">⇅</span></th>
+                  <th onclick="sortTable(2)">Category <span class="sort-icon">⇅</span></th>
+                  <th onclick="sortTable(3)">Address <span class="sort-icon">⇅</span></th>
+                  <th onclick="sortTable(4)">Phone <span class="sort-icon">⇅</span></th>
+                  <th onclick="sortTable(5)">Rating <span class="sort-icon">⇅</span></th>
+                  <th onclick="sortTable(6)">Reviews <span class="sort-icon">⇅</span></th>
+                </tr>
+              </thead>
+              <tbody id="results-body"></tbody>
+            </table>
+            <div id="no-results" class="no-results hidden">No businesses found matching your criteria.</div>
+          </div>
+        </section>
+
+        <!-- Error banner -->
+        <div id="error-banner" class="error-banner hidden">
+          <span class="err-icon">⚠️</span>
+          <span id="error-msg"></span>
+        </div>
+      </section>
+    </div>
+
+    <!-- ── Bottom section: Stats (Full Width) ──────────────────── -->
+    <div id="stats-row" class="stats-full-width hidden">
+      <div class="stat-card" id="stat-scraped">
+        <span class="stat-num" id="num-scraped">0</span>
+        <span class="stat-label">Total Scraped</span>
+      </div>
+      <div class="stat-card" id="stat-filtered">
+        <span class="stat-num accent" id="num-filtered">0</span>
+        <span class="stat-label">No Website</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num" id="num-pct">—</span>
+        <span class="stat-label">Opportunity %</span>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>MapsScraper &copy; 2026 &nbsp;·&nbsp; Built with Playwright + Flask &nbsp;·&nbsp; For lead generation &amp;
+      research use only</p>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+
+</html>
